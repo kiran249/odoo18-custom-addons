@@ -115,6 +115,39 @@ addresses keep working.
 | Jenkins | `http://<server-ip>:8080` | – | Created when unlocking Jenkins |
 | Rancher (optional) | `https://<server-ip>:30443` | `rancher.<domain>` | `admin` / bootstrap password ④ |
 
+### This installation: technobraingroup.com (`-tbg`)
+
+The server is `192.168.15.87`. Each name has a DNS A record (in DreamHost)
+pointing at that address and is served on HTTPS (port 443) by the NGINX
+Ingress Controller with the site certificate, which forwards it to the app.
+The NodePort addresses in the last column keep working.
+
+| Service | URL | Forwards to (NodePort) |
+|---------|-----|------------------------|
+| Odoo | <https://odoo-tbg.technobraingroup.com> | `192.168.15.87:30080` |
+| Metabase | <https://metabase-tbg.technobraingroup.com> | `192.168.15.87:30300` |
+| Keycloak | <https://keycloak-tbg.technobraingroup.com/admin> | `192.168.15.87:30180` |
+| Grafana | <https://grafana-tbg.technobraingroup.com> | `192.168.15.87:30030` |
+| WSO2 API Manager | <https://wso2-tbg.technobraingroup.com/publisher>, `/devportal`, `/admin`, `/carbon` | `192.168.15.87:30943` |
+| Rancher | <https://rancher-tbg.technobraingroup.com> | `192.168.15.87:30443` |
+
+`keycloak-tbg` and `wso2-tbg` differ from the default names (`auth-`,
+`apim-`), so they are set explicitly. Deploy (certificate files as in
+[HTTPS with your own certificate](#https-with-your-own-certificate)):
+
+```bash
+sudo DOMAIN=technobraingroup.com HOST_SUFFIX=-tbg KEYCLOAK_HOST=keycloak-tbg.technobraingroup.com WSO2_HOST=wso2-tbg.technobraingroup.com TLS_CERT=/root/certs/technobraingroup.com.cer TLS_KEY=/root/certs/technobraingroup.com.key TLS_CHAIN="/root/certs/OV intermediate.crt" ./scripts/deploy-k8s.sh
+```
+
+```bash
+sudo DOMAIN=technobraingroup.com HOST_SUFFIX=-tbg ./scripts/install-rancher.sh
+```
+
+The WSO2 API Gateway gets `https://gateway-tbg.technobraingroup.com` (add an A
+record `gateway-tbg` too, or set `GATEWAY_HOST`). Always pass the same names:
+running `deploy-k8s.sh` without `KEYCLOAK_HOST` / `WSO2_HOST` switches
+Keycloak and WSO2 back to `auth-tbg` / `apim-tbg`.
+
 Passwords are generated randomly by the scripts and stored in Kubernetes
 Secrets. To read them on the server:
 
