@@ -837,6 +837,27 @@ To add a module: put its folder in `custom-addons/`, add any Python library it
 needs to `docker/Dockerfile`, push, and run the pipeline with `ACTION` =
 `INSTALL` and its name.
 
+### Modules copied onto the server
+
+For many modules kept outside git, copy them into the server folder
+`/mnt/addons` (one folder per module, each with its `__manifest__.py`). Odoo
+and the install Job mount it read-only at `/mnt/addons`, after
+`/mnt/extra-addons` in `addons_path`, so a module of the same name in
+`custom-addons/` wins.
+
+```bash
+# from your computer
+rsync -av --delete /path/to/addons/ user@server:/tmp/addons/
+# on the server
+sudo rsync -av --delete /tmp/addons/ /mnt/addons/
+kubectl -n odoo18 rollout restart deployment/odoo
+```
+
+Restart Odoo after every copy, then **Apps → Update Apps List** to see new
+modules. Python libraries these modules need still go in `docker/Dockerfile`.
+Back these files up yourself: the pipeline's addons backup only covers the
+image.
+
 ## deploy-k8s.sh settings reference
 
 Pass these as environment variables, e.g. `sudo DOMAIN=example.com ./scripts/deploy-k8s.sh`.

@@ -70,6 +70,9 @@ spec:
             - name: odoo-config
               mountPath: /etc/odoo/odoo.conf
               subPath: odoo.conf
+            - name: server-addons
+              mountPath: /mnt/addons
+              readOnly: true
       volumes:
         - name: odoo-storage
           persistentVolumeClaim:
@@ -77,3 +80,9 @@ spec:
         - name: odoo-config
           configMap:
             name: odoo-config
+        # Modules copied onto the server, outside git (see README, "Modules
+        # copied onto the server"). Created empty if it does not exist.
+        - name: server-addons
+          hostPath:
+            path: /mnt/addons
+            type: DirectoryOrCreate

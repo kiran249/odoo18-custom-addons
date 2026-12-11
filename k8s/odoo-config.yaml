@@ -8,7 +8,9 @@ data:
     [options]
     admin_passwd = ChangeThisMasterPassword123!
     data_dir = /var/lib/odoo
-    addons_path = /usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons
+    # /mnt/extra-addons: modules built into the image (custom-addons/ in git).
+    # /mnt/addons: modules copied onto the server (host folder /mnt/addons).
+    addons_path = /usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons,/mnt/addons
     log_level = info
     # Behind the NGINX Ingress Controller: trust its X-Forwarded-Host/Proto/For
     # headers (only used when the request carries X-Forwarded-Host).
